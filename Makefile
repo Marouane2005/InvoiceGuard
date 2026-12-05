@@ -1,6 +1,8 @@
-.PHONY: proxy-check security install test ui-test run bench smoke rehearsal openapi constraints
+.PHONY: proxy-check security install lint test ui-test run bench smoke rehearsal openapi constraints
 install:
 	pip install -e ".[dev]"
+lint:
+	ruff check .
 test:
 	python scripts/export_openapi.py --check
 	python -m pytest -q

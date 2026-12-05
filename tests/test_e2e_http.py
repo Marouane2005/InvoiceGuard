@@ -8,12 +8,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import httpx
 import pytest
 import uvicorn
+from conftest import BAD_RAW, GOOD_RAW, pdf
 
 from invoiceguard import tenants
 from invoiceguard.api import create_app
 from invoiceguard.config import Settings
 from invoiceguard.pipeline import control_path
-from conftest import BAD_RAW, GOOD_RAW, pdf
 
 
 class StubProvider(BaseHTTPRequestHandler):

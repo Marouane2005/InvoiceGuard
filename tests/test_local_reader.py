@@ -4,17 +4,17 @@ import re
 import shutil
 from contextlib import closing
 
+import make_demo_invoices as demo
 import pytest
 from fastapi.testclient import TestClient
+from make_sample_pdf import make_pdf
 
+from invoiceguard import tenants
 from invoiceguard.api import create_app
 from invoiceguard.config import Settings
 from invoiceguard.local_reader import LocalExtractor, parse_amount, parse_date, parse_invoice_text, pdf_text
 from invoiceguard.pipeline import control_path
 from invoiceguard.validator import validate_invoice
-import make_demo_invoices as demo
-from make_sample_pdf import make_pdf
-from invoiceguard import tenants
 
 
 def test_amounts_keep_decimal_commas_and_blank_is_null():

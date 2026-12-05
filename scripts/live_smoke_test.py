@@ -8,7 +8,6 @@ result with the known answer. It costs one document of API usage. Exit code 0 = 
 from __future__ import annotations
 
 import json
-import os
 import pathlib
 import sys
 

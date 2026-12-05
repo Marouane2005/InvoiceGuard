@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import threading
 from collections import defaultdict
-from typing import Callable, Optional
+from typing import Optional
 
 HELP = {
     "invoiceguard_http_requests_total": ("counter", "HTTP requests by method and status class."),

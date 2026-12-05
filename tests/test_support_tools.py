@@ -2,9 +2,9 @@ import json
 from contextlib import closing
 
 import pytest
+from conftest import BAD_RAW, GOOD_RAW, FakeExtractor, pdf
 
 from invoiceguard import cases, cli, pipeline, store, tenants
-from conftest import BAD_RAW, GOOD_RAW, FakeExtractor, pdf
 
 
 @pytest.fixture

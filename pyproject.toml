@@ -17,7 +17,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "httpx>=0.27", "pyyaml>=6"]
+dev = ["pytest>=8", "httpx>=0.27", "pyyaml>=6", "ruff>=0.6"]
 
 [project.scripts]
 invoiceguard = "invoiceguard.cli:main"
@@ -26,7 +26,28 @@ invoiceguard = "invoiceguard.cli:main"
 include = ["invoiceguard*"]
 
 [tool.setuptools.package-data]
-invoiceguard = ["static/*"]
+invoiceguard = ["static/*", "static/fonts/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 140
+extend-exclude = ["tests/ui/node_modules"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = [
+  "E501",          # long lines are used throughout; formatting is not enforced
+  "E701", "E702",  # compact one-line statements are used on purpose in a few scripts
+  "E731",          # short lambdas in tests
+  "E741",
+  "B008",          # FastAPI Depends()/File() defaults
+  "UP045",         # keep Optional[...] for readability across the code base
+  "UP035",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/*" = ["E402"]
+"tests/*" = ["E402"]

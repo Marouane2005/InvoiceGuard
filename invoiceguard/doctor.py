@@ -10,11 +10,10 @@ from pathlib import Path
 from typing import Callable, Optional
 from urllib.parse import urlparse
 
-_LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
-
 from . import backup, migrate, pipeline, tenants
 from .config import Settings
 
+_LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
 GIB = 1024 ** 3
 
 
@@ -71,7 +70,7 @@ def run_checks(settings: Settings, backup_dir: Optional[Path] = None, online: bo
         add("reverse proxy", "warn", "set INVOICEGUARD_TRUST_PROXY=1 when running behind your proxy. Otherwise every "
             "customer shares the proxy's address and one customer's wrong keys can lock everyone out")
     else:
-        add("reverse proxy", "ok", "trust_proxy=%s" % settings.trust_proxy)
+        add("reverse proxy", "ok", f"trust_proxy={settings.trust_proxy}")
 
     try:
         settings.data_dir.mkdir(parents=True, exist_ok=True)

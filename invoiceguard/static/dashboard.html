@@ -3,21 +3,31 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>InvoiceGuard</title>
+  <link rel="preload" href="/assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/dashboard.css">
 </head>
 <body>
   <header class="bar">
-    <h1>InvoiceGuard</h1>
+    <h1 class="brand">InvoiceGuard</h1>
+    <button id="signout" class="btn quiet" type="button" hidden>
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Sign out
+    </button>
+  </header>
+
+  <p id="status" role="status"></p>
+
+  <section id="signin" class="signin" aria-labelledby="signin-title">
+    <h2 id="signin-title">Sign in</h2>
+    <p class="lede">Paste the API key for your account. It stays in this browser tab and is removed when you sign out. Ask the person who runs this server if you do not have one.</p>
     <form id="keyform" class="keyform">
       <label for="key">API key</label>
       <input id="key" name="key" type="password" autocomplete="off" required>
       <button class="btn primary" type="submit">Sign in</button>
     </form>
-    <button id="signout" class="btn" type="button" hidden>Sign out</button>
-  </header>
-
-  <p id="status" role="status"></p>
+  </section>
 
   <main id="app" hidden>
     <aside class="queue" aria-label="Invoices">
@@ -27,7 +37,10 @@
           <button id="tab-all" class="tab" role="tab" type="button" aria-selected="false" aria-controls="panel-all">All invoices</button>
         </div>
         <input id="file" type="file" multiple accept="application/pdf,image/png,image/jpeg,image/gif,image/webp" hidden>
-        <button id="upload" class="btn primary" type="button">Upload invoices</button>
+        <button id="upload" class="btn primary" type="button">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Upload invoices
+        </button>
       </div>
       <ul id="uploads" class="uploads" aria-live="polite"></ul>
 
@@ -54,10 +67,16 @@
         <button id="more" class="btn" type="button" hidden>Show more</button>
       </div>
 
-      <button id="export" class="btn" type="button">Download accounting CSV</button>
+      <button id="export" class="btn quiet" type="button">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download accounting CSV
+      </button>
     </aside>
     <section id="detail" class="detail" aria-live="polite">
-      <p class="empty">Pick an invoice from the list to compare it with the original.</p>
+      <div class="placeholder">
+        <h2>No invoice selected</h2>
+        <p class="empty">Pick an invoice from the list to compare it with the original.</p>
+      </div>
     </section>
   </main>
   <script src="/assets/dashboard.js"></script>

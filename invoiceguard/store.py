@@ -7,11 +7,12 @@ import io
 import json
 import os
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Iterable, Optional
 
-from . import migrate, review_queue as rq
+from . import migrate
+from . import review_queue as rq
 from .media import MEDIA_EXT
 
 STORE_SCHEMA = """
@@ -40,7 +41,7 @@ EXPORTABLE = ("clean", "reviewed")
 
 
 def now_iso() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="microseconds")
+    return datetime.now(UTC).isoformat(timespec="microseconds")
 
 
 SCHEMA_VERSION = 1

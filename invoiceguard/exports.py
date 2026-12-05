@@ -13,7 +13,7 @@ import csv
 import io
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
-from typing import Iterable, Optional
+from typing import Iterable
 
 from .store import _safe_cell
 

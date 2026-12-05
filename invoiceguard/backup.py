@@ -13,7 +13,7 @@ import sqlite3
 import tarfile
 import tempfile
 from contextlib import closing
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 from typing import Optional
 
@@ -44,7 +44,7 @@ def create_backup(data_dir: Path, dest_dir: Path, now: Optional[datetime] = None
     if not (data_dir / "control.db").exists():
         raise NothingToBackup(f"nothing to back up: {data_dir / 'control.db'} does not exist")
     dest_dir.mkdir(parents=True, exist_ok=True)
-    stamp = (now or datetime.now(timezone.utc)).strftime("%Y%m%dT%H%M%SZ")
+    stamp = (now or datetime.now(UTC)).strftime("%Y%m%dT%H%M%SZ")
     archive = dest_dir / f"invoiceguard-backup-{stamp}.tar.gz"
     if archive.exists():
         raise BackupError(f"{archive.name} already exists; wait a second and try again")
@@ -106,13 +106,13 @@ def latest_backup_age_hours(dest_dir: Path, now: Optional[datetime] = None) -> O
     if not dest_dir.is_dir():
         return None
     archives = sorted(p for p in dest_dir.iterdir() if ARCHIVE_RE.match(p.name))
-    current = now or datetime.now(timezone.utc)
+    current = now or datetime.now(UTC)
     for path in reversed(archives):
         found = re.search(r"(\d{8}T\d{6}Z)", path.name)
         if found is None:
             continue
         try:
-            made = datetime.strptime(found.group(1), "%Y%m%dT%H%M%SZ").replace(tzinfo=timezone.utc)
+            made = datetime.strptime(found.group(1), "%Y%m%dT%H%M%SZ").replace(tzinfo=UTC)
         except ValueError:
             continue
         return (current - made).total_seconds() / 3600

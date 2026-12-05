@@ -16,7 +16,9 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, Field
 
-from . import __version__, exports, metrics as metrics_module, pipeline, review_queue as rq, store, tenants
+from . import __version__, exports, pipeline, store, tenants
+from . import metrics as metrics_module
+from . import review_queue as rq
 from .config import Settings
 from .errors import PipelineError
 
@@ -24,9 +26,10 @@ STATIC = Path(__file__).parent / "static"
 _MONTH = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
 _DOC_ID = re.compile(r"^[0-9a-f]{64}$")
 _STATUSES = {"clean", "needs_review", "reviewed", "dismissed"}
-DASHBOARD_CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; "
+DASHBOARD_CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; "
                  "img-src 'self' blob:; frame-src blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 ASSETS = {"dashboard.css": "text/css; charset=utf-8", "dashboard.js": "text/javascript; charset=utf-8"}
+FONTS = {p.name for p in (STATIC / "fonts").glob("*.woff2")}
 
 
 class ClaimBody(BaseModel):
@@ -277,6 +280,13 @@ def create_app(settings: Settings, extractor=None, notifier_factory: Callable = 
             raise PipelineError("not_found")
         return Response((STATIC / name).read_bytes(), media_type=ASSETS[name],
                         headers={"Content-Security-Policy": DASHBOARD_CSP})
+
+    @app.get("/assets/fonts/{name}", include_in_schema=False)
+    def font(name: str):
+        if name not in FONTS:
+            raise PipelineError("not_found")
+        return Response((STATIC / "fonts" / name).read_bytes(), media_type="font/woff2",
+                        headers={"Cache-Control": "public, max-age=31536000, immutable"})
 
     # ---- invoices ------------------------------------------------------------------------
     @app.post("/v1/invoices")

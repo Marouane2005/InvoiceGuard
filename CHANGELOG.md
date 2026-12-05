@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Dashboard redesign: self-hosted IBM Plex fonts, one colour accent, loading and error states in the lists, larger touch targets, and a layout that works at 390 px.
+- Added `ruff` (`make lint`) to the dev tools and to CI; added tests that check the compose files.
 - InvoiceGuard is now open source under the MIT License.
 - Removed the `billing` and `economics` commands and the legal and launch templates. `usage` still reports documents and tokens per account.
 

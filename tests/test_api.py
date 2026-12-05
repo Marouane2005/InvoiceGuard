@@ -1,10 +1,10 @@
 import json
 
 import pytest
+from conftest import BAD_RAW, GOOD_RAW, FakeExtractor, pdf
 
 from invoiceguard.extractor import ExtractionError
 from invoiceguard.ratelimit import RateLimiter
-from conftest import BAD_RAW, GOOD_RAW, FakeExtractor, pdf
 
 
 def upload(client, headers, data, name="inv.pdf"):
@@ -26,6 +26,10 @@ def test_health_dashboard_and_security_headers(build_client):
     assert page.headers["x-content-type-options"] == "nosniff"
     assert c.get("/assets/dashboard.js").headers["content-type"].startswith("text/javascript")
     assert c.get("/assets/dashboard.css").status_code == 200
+    font = c.get("/assets/fonts/ibm-plex-sans-latin-400-normal.woff2")
+    assert font.status_code == 200 and font.headers["content-type"] == "font/woff2" and font.content[:4] == b"wOF2"
+    assert c.get("/assets/fonts/..%2Fapi.py").status_code == 404 and c.get("/assets/fonts/nope.woff2").status_code == 404
+    assert "font-src 'self'" in c.get("/").headers["content-security-policy"]
     assert c.get("/assets/secrets.txt").status_code == 404 and c.get("/assets/..%2Fapi.py").status_code == 404
 
 
@@ -81,7 +85,9 @@ def test_reading_failure_is_a_502_with_a_hint(build_client, make_tenant):
 
 def test_server_without_api_key_says_so(build_client, make_tenant, settings):
     import dataclasses
+
     from fastapi.testclient import TestClient
+
     from invoiceguard.api import create_app
     c = TestClient(create_app(dataclasses.replace(settings, anthropic_api_key=None)))
     _, h = make_tenant()

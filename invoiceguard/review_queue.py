@@ -19,7 +19,7 @@ import sqlite3
 import time
 import urllib.request
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Callable, Optional
 
 SCHEMA = """
@@ -62,7 +62,7 @@ class InvalidTransition(QueueError):
 
 
 def _now() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return datetime.now(UTC).isoformat(timespec="seconds")
 
 
 def run_when_unlocked(conn: sqlite3.Connection, sql: str, *, script: bool = False) -> None:

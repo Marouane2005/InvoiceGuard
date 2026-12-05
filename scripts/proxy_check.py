@@ -57,7 +57,7 @@ def main() -> int:
                               capture_output=True, text=True, env={**os.environ, "DOMAIN": "invoices.example.test"})
     step("the shipped Caddyfile is valid Caddy configuration", validate.returncode == 0, validate.stderr.strip()[-200:])
 
-    test_file = re.sub(r"^\{\$DOMAIN\} \{", "{\n\tauto_https off\n\tadmin off\n}\n\nhttp://127.0.0.1:%d {" % proxy_port, real, count=1, flags=re.M)
+    test_file = re.sub(r"^\{\$DOMAIN\} \{", "{\n\tauto_https off\n\tadmin off\n}\n\nhttp://127.0.0.1:" + str(proxy_port) + " {", real, count=1, flags=re.M)
     test_file = test_file.replace("reverse_proxy invoiceguard:8000", f"reverse_proxy 127.0.0.1:{app_port}")
     assert test_file != real and f"127.0.0.1:{app_port}" in test_file, "the Caddyfile layout changed; update this check"
 

@@ -11,7 +11,7 @@ import sys
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from . import backup, cases, doctor, evaluation, exports, onboarding, pipeline, store, tenants, validator
@@ -34,6 +34,7 @@ def _control(settings):
 
 def cmd_serve(args, settings) -> int:
     import uvicorn
+
     from .api import create_app
     logging.basicConfig(level=logging.INFO, format="%(message)s")  # access lines are already JSON
     uvicorn.run(create_app(settings), host=args.host, port=args.port, access_log=False, log_level="info")
@@ -249,7 +250,7 @@ def cmd_purge(args, settings) -> int:
         tenant = tenants.get_tenant(control, args.tenant)
     if tenant is None:
         return _err(f"no customer with id {args.tenant}")
-    cutoff = (datetime.now(timezone.utc) - timedelta(days=args.older_than_days)).isoformat(timespec="seconds")
+    cutoff = (datetime.now(UTC) - timedelta(days=args.older_than_days)).isoformat(timespec="seconds")
     with closing(pipeline.open_tenant_db(settings, tenant["id"])) as conn:
         result = store.purge(conn, pipeline.tenant_dir(settings, tenant["id"]) / "files", cutoff, dry_run=not args.confirm)
     _print(result)
