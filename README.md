@@ -13,6 +13,14 @@ It is meant for small teams that receive PDF or photographed invoices and want f
 
 Re-uploading the same file returns the earlier result without reading it again. See `docs/ARCHITECTURE.md`.
 
+## Screenshots
+
+The review desk with a flagged invoice (invented sample data, read by the local reader), and the queue on a phone:
+
+![Review desk at desktop width: queue on the left, original invoice and editable fields on the right](docs/screenshots/review-desktop.png)
+
+<img src="docs/screenshots/queue-mobile.png" alt="Needs review queue at 390 px width" width="320">
+
 ## Install and try it locally
 
 Requires Python 3.11 or newer. No API key is needed. The local reader is for digital PDFs with a text layer, and for images when `tesseract` is installed. It is not a measured accuracy figure.
@@ -118,6 +126,7 @@ Re-run it after every prompt or model change. No accuracy figure is claimed in t
 
 ```bash
 pip install -e ".[dev]"
+make lint          # ruff
 make test          # API contract check and the Python test suite
 make ui-test       # dashboard tests (Node 22, jsdom)
 make rehearsal     # full end-to-end run against the real server with a stand-in provider, no key needed
@@ -134,13 +143,15 @@ make security      # automated security checks and pip-audit
 - No off-site backups or monitoring are included. See `docs/RUNBOOK.md` for what to set up yourself.
 - Export layouts are built from a sample import file from your accounting tool. No accounting product's format is built in.
 
+The dashboard is plain HTML, CSS and JavaScript in `invoiceguard/static/` with no build step. Its fonts (IBM Plex Sans and IBM Plex Mono) are served from the same origin under the SIL Open Font License; see `invoiceguard/static/fonts/OFL.txt`.
+
 ## Contributing
 
 Issues and pull requests are welcome. Please:
 
 1. Open an issue first for larger changes.
 2. Keep pull requests small and focused, with tests for new behaviour.
-3. Run `make test` (and `make ui-test` if you touched the dashboard) before opening the pull request.
+3. Run `make lint` and `make test` (and `make ui-test` if you touched the dashboard) before opening the pull request.
 4. Never attach real invoices or other personal data to issues or pull requests.
 
 Security problems: see `SECURITY.md`.
