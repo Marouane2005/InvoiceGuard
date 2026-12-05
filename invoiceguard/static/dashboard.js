@@ -7,6 +7,7 @@
     ["due_date", "Due date (YYYY-MM-DD)"], ["currency", "Currency (3 letters)"]];
   const SUMMARY = [["subtotal", "Subtotal"], ["discount_amount", "Discount"], ["shipping_amount", "Shipping"], ["tax_amount", "Tax"],
     ["rounding_adjustment", "Rounding"], ["grand_total", "Total"]];
+  const LINE_FIELDS = [["description", "Description"], ["quantity", "Qty"], ["unit_price", "Unit price"], ["total_amount", "Total"]];
   const STATUS_TEXT = { clean: "No problems found", needs_review: "Needs review", reviewed: "Checked by a person", dismissed: "Rejected" };
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -45,6 +46,30 @@
     try { await fn(); } catch (err) { say(err.message, true); }
   }
 
+  // Disable buttons while an action is in flight so a double click cannot send it twice.
+  async function withBusy(buttons, fn) {
+    const list = [...buttons];
+    list.forEach((b) => { b.disabled = true; });
+    try { await fn(); } finally { list.forEach((b) => { b.disabled = false; }); }
+  }
+
+  // On a narrow screen the detail sits below the list, so bring it into view after a pick.
+  function reveal() {
+    const d = $("detail");
+    if (window.matchMedia && window.matchMedia("(max-width: 1100px)").matches && d.scrollIntoView) d.scrollIntoView({ block: "start" });
+  }
+
+  function loadingRows(list) {
+    list.replaceChildren(...[0, 1, 2].map(() => el("li", { class: "skeleton", "aria-hidden": "true" })));
+    list.setAttribute("aria-busy", "true");
+  }
+
+  function failedRows(list, err, retry) {
+    list.removeAttribute("aria-busy");
+    list.replaceChildren(el("li", { class: "state-error" }, el("span", { text: err.message }),
+      el("button", { class: "btn small", type: "button", text: "Try again", onclick: () => run(retry) })));
+  }
+
   function money(n, currency) {
     try { return new Intl.NumberFormat(undefined, { style: "currency", currency }).format(n); }
     catch (_) { return Number(n).toFixed(2) + (currency ? " " + currency : ""); }
@@ -72,16 +97,19 @@
 
   // ---- review queue ------------------------------------------------------------------------
   async function loadQueue() {
-    const { items } = await api("/v1/review-queue");
+    const list = $("list");
+    if (!list.children.length) loadingRows(list);
+    let items;
+    try { ({ items } = await api("/v1/review-queue")); } catch (err) { failedRows(list, err, loadQueue); throw err; }
+    list.removeAttribute("aria-busy");
     $("count").textContent = items.length ? "(" + items.length + ")" : "";
     $("empty").hidden = items.length > 0;
-    const list = $("list");
     list.replaceChildren();
     for (const it of items) {
       const amount = it.grand_total == null ? "No total" : money(it.grand_total, it.currency);
       const current = state.current && state.current.id === it.id;
       list.append(el("li", {}, el("button", { class: "item sev-" + it.severity, type: "button", "aria-current": String(!!current),
-        onclick: () => run(() => select(it.id)) },
+        onclick: () => run(async () => { await select(it.id); reveal(); }) },
         el("span", { class: "who", text: it.vendor_name || "Unknown vendor" }),
         el("span", { class: "amt", text: amount }),
         el("span", { class: "sev", text: cap(it.severity) + " priority" + (it.status === "in_review" ? ", in review" : "") }),
@@ -91,16 +119,21 @@
 
   // ---- all invoices ------------------------------------------------------------------------
   async function loadAll(reset) {
-    if (reset) { state.all.offset = 0; $("all-list").replaceChildren(); }
+    if (reset) state.all.offset = 0;
     const token = ++state.all.token;
+    const list = $("all-list");
+    if (reset) loadingRows(list);
     const params = new URLSearchParams({ limit: String(PAGE), offset: String(state.all.offset) });
     if ($("q").value.trim()) params.set("q", $("q").value.trim());
     if ($("statusfilter").value) params.set("status", $("statusfilter").value);
-    const data = await api("/v1/invoices?" + params);
+    let data;
+    try { data = await api("/v1/invoices?" + params); } catch (err) { if (token === state.all.token) failedRows(list, err, () => loadAll(true)); throw err; }
     if (token !== state.all.token) return;   // a newer search replaced this one
+    list.removeAttribute("aria-busy");
+    if (reset) list.replaceChildren();
     for (const rec of data.invoices) {
       const meta = rec.invoice.invoice_metadata || {}, summary = rec.invoice.financial_summary || {};
-      $("all-list").append(el("li", {}, el("button", { class: "item st-" + rec.status, type: "button", onclick: () => run(() => openInvoice(rec.document_id)) },
+      $("all-list").append(el("li", {}, el("button", { class: "item st-" + rec.status, type: "button", onclick: () => run(async () => { await openInvoice(rec.document_id); reveal(); }) },
         el("span", { class: "who", text: meta.vendor_name || "Unknown vendor" }),
         el("span", { class: "amt", text: summary.grand_total == null ? "No total" : money(summary.grand_total, meta.currency) }),
         el("span", { class: "sev", text: STATUS_TEXT[rec.status] || rec.status }),
@@ -131,7 +164,7 @@
     for (const [k, label] of SUMMARY) add(label, summary[k]);
     const body = el("tbody", {});
     for (const li of Array.isArray(inv.line_items) ? inv.line_items : []) {
-      body.append(el("tr", {}, ...["description", "quantity", "unit_price", "total_amount"].map((f) => el("td", { text: show(li[f]) }))));
+      body.append(el("tr", {}, ...LINE_FIELDS.map(([f, label]) => el("td", { "data-label": label, text: show(li[f]) }))));
     }
     const table = el("table", {}, el("thead", {}, el("tr", {}, ...["Description", "Qty", "Unit price", "Total"].map((t) => el("th", { text: t })))), body);
     const root = el("div", {}, el("span", { class: "badge", text: STATUS_TEXT[rec.status] || rec.status }),
@@ -157,9 +190,8 @@
 
   function itemRow(item = {}) {
     const input = (name, value) => el("input", { "data-f": name, value: show(value), "aria-label": name.replace("_", " ") });
-    const row = el("tr", {},
-      el("td", {}, input("description", item.description)), el("td", {}, input("quantity", item.quantity)),
-      el("td", {}, input("unit_price", item.unit_price)), el("td", {}, input("total_amount", item.total_amount)),
+    const cell = ([name, label]) => el("td", { "data-label": label }, input(name, item[name]));
+    const row = el("tr", {}, ...LINE_FIELDS.map(cell),
       el("td", {}, el("button", { class: "btn small", type: "button", text: "Remove", onclick: () => row.remove() })));
     return row;
   }
@@ -192,7 +224,11 @@
 
     const reviewer = el("input", { id: "reviewer", value: sessionStorage.getItem("ig_name") || item.assignee || "" });
     const note = el("textarea", { id: "note", rows: "3" });
-    const finish = (label, fn) => (() => run(async () => { await fn(); say(label); state.current = null; $("detail").replaceChildren(el("p", { class: "empty", text: "Pick the next invoice from the list." })); await refreshLists(); }));
+    const finish = (label, fn) => (() => run(() => withBusy(root.querySelectorAll(".actions button"), async () => {
+      await fn(); say(label); state.current = null;
+      $("detail").replaceChildren(el("div", { class: "placeholder" }, el("h2", { text: "Done" }), el("p", { class: "empty", text: "Pick the next invoice from the list." })));
+      await refreshLists();
+    })));
     const requireNote = () => { if (!note.value.trim()) throw new Error("Write a short note saying what you checked."); return note.value.trim(); };
     const post = (action, json) => api("/v1/review-queue/" + id + "/" + action, { method: "POST", json });
 
@@ -269,12 +305,17 @@
   async function enter() {
     await api("/v1/settings");
     sessionStorage.setItem("ig_key", state.key);
-    $("keyform").hidden = true; $("signout").hidden = false; $("app").hidden = false;
+    $("keyform").hidden = true; $("signin").hidden = true; $("signout").hidden = false; $("app").hidden = false;
     say("");
     await setView("review");
   }
 
-  $("keyform").addEventListener("submit", (e) => { e.preventDefault(); state.key = $("key").value.trim(); $("key").value = ""; run(enter); });
+  $("keyform").addEventListener("submit", (e) => {
+    e.preventDefault();
+    state.key = $("key").value.trim(); $("key").value = "";
+    const submit = $("keyform").querySelector("button");
+    run(() => withBusy([submit], enter));
+  });
   $("signout").addEventListener("click", () => { sessionStorage.clear(); state.key = ""; location.reload(); });
   $("upload").addEventListener("click", () => $("file").click());
   $("file").addEventListener("change", (e) => { const files = [...e.target.files]; e.target.value = ""; if (files.length) run(() => uploadMany(files)); });
@@ -285,5 +326,8 @@
   $("q").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => run(() => loadAll(true)), 300); });
   $("statusfilter").addEventListener("change", () => run(() => loadAll(true)));
   $("more").addEventListener("click", () => run(() => loadAll(false)));
-  if (state.key) run(enter).then(() => { if ($("app").hidden) { state.key = ""; sessionStorage.removeItem("ig_key"); } });
+  if (state.key) {
+    $("signin").hidden = true;   // restoring a session: do not flash the sign-in form
+    run(enter).then(() => { if ($("app").hidden) { state.key = ""; sessionStorage.removeItem("ig_key"); $("signin").hidden = false; } });
+  }
 })();
