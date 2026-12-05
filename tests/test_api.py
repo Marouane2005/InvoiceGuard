@@ -26,6 +26,10 @@ def test_health_dashboard_and_security_headers(build_client):
     assert page.headers["x-content-type-options"] == "nosniff"
     assert c.get("/assets/dashboard.js").headers["content-type"].startswith("text/javascript")
     assert c.get("/assets/dashboard.css").status_code == 200
+    font = c.get("/assets/fonts/ibm-plex-sans-latin-400-normal.woff2")
+    assert font.status_code == 200 and font.headers["content-type"] == "font/woff2" and font.content[:4] == b"wOF2"
+    assert c.get("/assets/fonts/..%2Fapi.py").status_code == 404 and c.get("/assets/fonts/nope.woff2").status_code == 404
+    assert "font-src 'self'" in c.get("/").headers["content-security-policy"]
     assert c.get("/assets/secrets.txt").status_code == 404 and c.get("/assets/..%2Fapi.py").status_code == 404
 
 
