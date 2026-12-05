@@ -65,6 +65,7 @@
   }
 
   function failedRows(list, err, retry) {
+    if (!list.hasAttribute("aria-busy")) return;   // keep rows that are already on screen
     list.removeAttribute("aria-busy");
     list.replaceChildren(el("li", { class: "state-error" }, el("span", { text: err.message }),
       el("button", { class: "btn small", type: "button", text: "Try again", onclick: () => run(retry) })));
