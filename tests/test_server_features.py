@@ -1,13 +1,13 @@
-import json
 import re
 from contextlib import closing
 
 import pytest
+from conftest import BAD_RAW, GOOD_RAW, FakeExtractor, pdf
+from export_openapi import TARGET
+from export_openapi import current as current_contract
 
 from invoiceguard import __version__, store
 from invoiceguard.policy import normalize_invoice
-from conftest import BAD_RAW, GOOD_RAW, FakeExtractor, pdf
-from export_openapi import current as current_contract, TARGET
 
 
 def upload(client, headers, data):

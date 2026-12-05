@@ -1,12 +1,11 @@
-import dataclasses
 from contextlib import closing
 
 import pytest
+from conftest import BAD_RAW, GOOD_RAW, FakeExtractor, pdf
 
 from invoiceguard import pipeline, store, tenants
 from invoiceguard.errors import CATALOG, PipelineError
 from invoiceguard.extractor import ExtractionError, ExtractionNotConfigured
-from conftest import BAD_RAW, GOOD_RAW, FakeExtractor, pdf
 
 
 def run(settings, tenant, extractor, data, name="inv.pdf"):
@@ -143,7 +142,7 @@ def test_dismiss_note_and_unknown_ids(settings, make_tenant):
 
 
 def test_every_error_tells_the_customer_what_to_do_next():
-    for code, (status, message, hint) in CATALOG.items():
+    for code, (status, _message, _hint) in CATALOG.items():
         err = PipelineError(code, detail="d", limit_mb=1)
         assert err.message.strip() and err.hint.strip().endswith(".") and 400 <= status <= 599, code
 

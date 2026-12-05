@@ -1,11 +1,9 @@
 import json
 import pathlib
 
-import pytest
-
-from invoiceguard import evaluation
-from invoiceguard.evaluation import Case, evaluate, load_cases, render_markdown, same
 from conftest import BAD_RAW, GOOD_RAW, FakeExtractor, pdf
+
+from invoiceguard.evaluation import Case, evaluate, load_cases, render_markdown, same
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 EXPECTED = {"invoice_metadata": {"vendor_name": "Globex Corp", "invoice_number": "9942", "issue_date": "2023-12-05", "currency": "USD"},

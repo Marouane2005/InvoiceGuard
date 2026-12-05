@@ -19,6 +19,7 @@ jobs:
         with:
           node-version: "22"
       - run: pip install -c constraints.txt -e ".[dev]"
+      - run: ruff check .
       - run: python scripts/export_openapi.py --check
       - run: python -m pytest -q
       - run: node --check invoiceguard/static/dashboard.js

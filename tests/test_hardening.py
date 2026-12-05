@@ -2,10 +2,9 @@ import json
 import logging
 import threading
 
-import pytest
+from conftest import GOOD_RAW, FakeExtractor, pdf
 
 from invoiceguard import tenants
-from conftest import GOOD_RAW, FakeExtractor, pdf
 
 
 def upload(client, headers, data):

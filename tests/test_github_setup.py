@@ -5,9 +5,9 @@ import sys
 
 import pytest
 import yaml
-
 from check_release_tag import problem
 from release_notes import section
+
 from invoiceguard import __version__
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]

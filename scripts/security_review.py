@@ -33,7 +33,7 @@ def run_checks(root: Path, check_app: bool = True, audit: bool = False) -> list:
 
     files = tracked_files(root)
     rel = [str(p.relative_to(root)) for p in files]
-    leaked = [r for p, r in zip(files, rel) if p.suffix in TEXT_SUFFIXES and p.is_file() and SECRET.search(p.read_text(errors="ignore"))]
+    leaked = [r for p, r in zip(files, rel, strict=True) if p.suffix in TEXT_SUFFIXES and p.is_file() and SECRET.search(p.read_text(errors="ignore"))]
     add("no keys or tokens in tracked files", not leaked, "found in: " + ", ".join(leaked) if leaked else "")
     risky = [r for r in rel if RISKY_NAMES.search(r)]
     add("no .env, database, backup or key files tracked", not risky, ", ".join(risky))
@@ -68,6 +68,7 @@ def run_checks(root: Path, check_app: bool = True, audit: bool = False) -> list:
             s = Settings.from_env({})
             add("defaults are safe (admin off, proxy not trusted, no provider key)", s.admin_token is None and not s.trust_proxy and s.anthropic_api_key is None, "")
             from fastapi.testclient import TestClient
+
             from invoiceguard.api import create_app
             with tempfile.TemporaryDirectory() as tmp:
                 client = TestClient(create_app(Settings(data_dir=Path(tmp))))

@@ -1,7 +1,8 @@
 import copy
 
-from invoiceguard.policy import apply_policy, normalize_invoice
 from conftest import GOOD_RAW
+
+from invoiceguard.policy import apply_policy, normalize_invoice
 
 
 def test_normalize_drops_unknown_keys_and_fills_shape():

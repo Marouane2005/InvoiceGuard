@@ -1,12 +1,11 @@
 import sqlite3
 from contextlib import closing
-from datetime import date
 
 import pytest
+from conftest import GOOD_RAW
 
 from invoiceguard import exports, store, tenants
 from invoiceguard.policy import normalize_invoice
-from conftest import GOOD_RAW
 
 GOOD = {"columns": [{"header": "Supplier", "field": "vendor_name"}]}
 
@@ -69,7 +68,8 @@ def test_render_matches_an_accounting_import_layout(records):
 
 
 def test_render_is_safe_and_forgiving(records):
-    import csv, io
+    import csv
+    import io
     rows = list(csv.reader(io.StringIO(exports.render(records, TEMPLATE)), delimiter=";"))
     assert rows[2] == ["'=HYPERLINK(\"x\")", "9942", "not-a-date", "4000", "1", "-50,00"]   # formula neutralized, bad date kept as-is, minus kept
 

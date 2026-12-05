@@ -1,10 +1,10 @@
 import json
 
 import pytest
+from conftest import BAD_RAW, GOOD_RAW, FakeExtractor, pdf
 
 from invoiceguard.extractor import ExtractionError
 from invoiceguard.ratelimit import RateLimiter
-from conftest import BAD_RAW, GOOD_RAW, FakeExtractor, pdf
 
 
 def upload(client, headers, data, name="inv.pdf"):
@@ -81,7 +81,9 @@ def test_reading_failure_is_a_502_with_a_hint(build_client, make_tenant):
 
 def test_server_without_api_key_says_so(build_client, make_tenant, settings):
     import dataclasses
+
     from fastapi.testclient import TestClient
+
     from invoiceguard.api import create_app
     c = TestClient(create_app(dataclasses.replace(settings, anthropic_api_key=None)))
     _, h = make_tenant()

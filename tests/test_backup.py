@@ -2,13 +2,13 @@ import io
 import sqlite3
 import tarfile
 from contextlib import closing
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
+from conftest import GOOD_RAW, FakeExtractor, pdf
 
 from invoiceguard import backup, migrate, pipeline, store, tenants
 from invoiceguard.config import Settings
-from conftest import GOOD_RAW, FakeExtractor, pdf
 
 
 def seed(settings, make_tenant):
@@ -61,7 +61,7 @@ def test_extra_copy_is_a_second_folder_and_fails_closed(settings, make_tenant, t
 
 def test_same_second_does_not_overwrite_an_existing_backup(settings, make_tenant, tmp_path):
     seed(settings, make_tenant)
-    moment = datetime(2026, 10, 1, 12, 0, 0, tzinfo=timezone.utc)
+    moment = datetime(2026, 10, 1, 12, 0, 0, tzinfo=UTC)
     backup.create_backup(settings.data_dir, tmp_path / "b", now=moment)
     with pytest.raises(backup.BackupError, match="already exists"):
         backup.create_backup(settings.data_dir, tmp_path / "b", now=moment)
@@ -71,7 +71,7 @@ def test_prune_only_touches_our_own_old_archives(settings, make_tenant, tmp_path
     seed(settings, make_tenant)
     dest = tmp_path / "b"
     for hour in range(4):
-        backup.create_backup(settings.data_dir, dest, now=datetime(2026, 10, 1, hour, 0, 0, tzinfo=timezone.utc))
+        backup.create_backup(settings.data_dir, dest, now=datetime(2026, 10, 1, hour, 0, 0, tzinfo=UTC))
     (dest / "notes.txt").write_text("keep me")
     (dest / "invoiceguard-backup-garbage.tar.gz").write_text("keep me too")
     removed = backup.prune(dest, 2)
@@ -86,7 +86,7 @@ def test_latest_backup_age(settings, make_tenant, tmp_path):
     seed(settings, make_tenant)
     dest = tmp_path / "b"
     assert backup.latest_backup_age_hours(dest) is None
-    made = datetime(2026, 10, 1, 6, 0, 0, tzinfo=timezone.utc)
+    made = datetime(2026, 10, 1, 6, 0, 0, tzinfo=UTC)
     backup.create_backup(settings.data_dir, dest, now=made)
     assert backup.latest_backup_age_hours(dest, now=made + timedelta(hours=5)) == pytest.approx(5.0)
 
@@ -94,7 +94,7 @@ def test_latest_backup_age(settings, make_tenant, tmp_path):
 def test_unreadable_backup_stamp_does_not_crash_and_older_valid_archive_still_counts(settings, make_tenant, tmp_path):
     seed(settings, make_tenant)
     dest = tmp_path / "b"
-    made = datetime(2026, 10, 1, 6, 0, 0, tzinfo=timezone.utc)
+    made = datetime(2026, 10, 1, 6, 0, 0, tzinfo=UTC)
     backup.create_backup(settings.data_dir, dest, now=made)
     # The filename pattern allows this. The calendar date is impossible, so it is not a backup age.
     (dest / "invoiceguard-backup-20261340T000000Z.tar.gz").write_bytes(b"not-a-real-archive")

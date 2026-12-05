@@ -2,11 +2,10 @@ import base64
 import json
 
 import pytest
-
-from invoiceguard.extractor import (SYSTEM_PROMPT, ClaudeExtractor, ExtractionError, ExtractionNotConfigured,
-                                    UnconfiguredExtractor)
-from invoiceguard.schema import EXTRACTION_TOOL, INVOICE_SCHEMA
 from conftest import GOOD_RAW
+
+from invoiceguard.extractor import SYSTEM_PROMPT, ClaudeExtractor, ExtractionError, ExtractionNotConfigured, UnconfiguredExtractor
+from invoiceguard.schema import EXTRACTION_TOOL, INVOICE_SCHEMA
 
 KEY = "sk-ant-test-secret-value"
 

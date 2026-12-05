@@ -6,10 +6,11 @@ from contextlib import closing
 from pathlib import Path
 
 import pytest
-
-from invoiceguard import review_queue as rq, store
-from invoiceguard.policy import normalize_invoice
 from conftest import GOOD_RAW
+
+from invoiceguard import review_queue as rq
+from invoiceguard import store
+from invoiceguard.policy import normalize_invoice
 
 OLD = "2000-01-01T00:00:00+00:00"
 

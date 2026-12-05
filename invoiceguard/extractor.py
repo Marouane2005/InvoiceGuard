@@ -12,7 +12,7 @@ import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
-from typing import Callable, Optional, Tuple
+from typing import Callable, Optional
 
 from .schema import EXTRACTION_TOOL
 
@@ -31,7 +31,7 @@ Rules:
 10. Call record_invoice exactly once and write no other text."""
 
 RETRY_STATUSES = {408, 429, 500, 502, 503, 504, 529}
-Transport = Callable[[str, dict, bytes, float], Tuple[int, dict, bytes]]
+Transport = Callable[[str, dict, bytes, float], tuple[int, dict, bytes]]
 
 
 class ExtractionError(Exception):
@@ -52,7 +52,7 @@ class ExtractionResult:
     model: str
 
 
-def urllib_transport(url: str, headers: dict, body: bytes, timeout: float) -> Tuple[int, dict, bytes]:
+def urllib_transport(url: str, headers: dict, body: bytes, timeout: float) -> tuple[int, dict, bytes]:
     req = urllib.request.Request(url, data=body, headers=headers, method="POST")
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 (https enforced in config)

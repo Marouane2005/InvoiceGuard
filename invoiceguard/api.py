@@ -16,7 +16,9 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, Field
 
-from . import __version__, exports, metrics as metrics_module, pipeline, review_queue as rq, store, tenants
+from . import __version__, exports, pipeline, store, tenants
+from . import metrics as metrics_module
+from . import review_queue as rq
 from .config import Settings
 from .errors import PipelineError
 

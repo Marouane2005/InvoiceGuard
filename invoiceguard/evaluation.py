@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Optional
 
 from . import policy
-from .media import MEDIA_EXT, detect_media_type
+from .media import detect_media_type
 from .validator import validate_invoice
 
 META_FIELDS = policy.META_KEYS
@@ -82,7 +82,7 @@ def _compare(invoice: dict, expected: dict) -> tuple:
         got_items = invoice["line_items"] if isinstance(invoice["line_items"], list) else []
         want_items = expected["line_items"]
         ok = len(got_items) == len(want_items)
-        for g, w in zip(got_items, want_items):
+        for g, w in zip(got_items, want_items, strict=False):
             ok = ok and isinstance(g, dict) and all(same(g.get(k), v) for k, v in w.items())
         if not ok:
             wrong["line_items"] = (got_items, want_items)

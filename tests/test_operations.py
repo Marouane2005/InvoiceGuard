@@ -2,10 +2,10 @@ import dataclasses
 from contextlib import closing
 
 import pytest
-
-from invoiceguard import onboarding, pipeline, store, tenants
-from invoiceguard.errors import PipelineError
 from conftest import GOOD_RAW, FakeExtractor, pdf
+
+from invoiceguard import onboarding, pipeline, tenants
+from invoiceguard.errors import PipelineError
 
 
 @pytest.fixture

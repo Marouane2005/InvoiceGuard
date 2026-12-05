@@ -47,7 +47,7 @@ class Settings:
     monitor_url: Optional[str] = None
 
     @classmethod
-    def from_env(cls, env: Optional[Mapping[str, str]] = None) -> "Settings":
+    def from_env(cls, env: Optional[Mapping[str, str]] = None) -> Settings:
         env = os.environ if env is None else env
         base = (_opt(env, "ANTHROPIC_BASE_URL") or "https://api.anthropic.com").rstrip("/")
         local = base.startswith(("http://localhost", "http://127.0.0.1"))

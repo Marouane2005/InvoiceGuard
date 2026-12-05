@@ -1,9 +1,9 @@
 import json
 
 import pytest
+from conftest import BAD_RAW, GOOD_RAW, FakeExtractor, pdf
 
 from invoiceguard import cli, pipeline
-from conftest import BAD_RAW, GOOD_RAW, FakeExtractor, pdf
 
 
 @pytest.fixture
@@ -76,7 +76,7 @@ def test_process_and_usage_with_a_fake_reader(env, monkeypatch, capsys):
 
 def test_purge_is_a_dry_run_unless_confirmed(env, monkeypatch, capsys):
     from contextlib import closing
-    from invoiceguard import store
+
     data, _ = make_tenant(capsys)
     tid = data["tenant"]["id"]
     f = env / "inv.pdf"

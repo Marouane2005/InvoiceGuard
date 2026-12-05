@@ -1,7 +1,7 @@
 import dataclasses
 import sqlite3
 from contextlib import closing
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
@@ -54,7 +54,7 @@ def test_backup_freshness(good, tmp_path):
     assert by_name(doctor.run_checks(good, tmp_path / "none"))["backups"].status == "fail"
     with closing(tenants.open_control(pipeline.control_path(good))):
         pass
-    old = datetime(2020, 1, 1, tzinfo=timezone.utc)
+    old = datetime(2020, 1, 1, tzinfo=UTC)
     backup.create_backup(good.data_dir, tmp_path / "stale", now=old)
     assert by_name(doctor.run_checks(good, tmp_path / "stale"))["backups"].status == "warn"
 

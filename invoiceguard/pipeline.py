@@ -4,11 +4,11 @@ from __future__ import annotations
 import hashlib
 import os
 import threading
-from contextlib import contextmanager
-from contextlib import closing
+from contextlib import closing, contextmanager
 from pathlib import Path
 
-from . import policy, review_queue as rq, store, tenants
+from . import policy, store, tenants
+from . import review_queue as rq
 from .config import Settings
 from .errors import PipelineError
 from .extractor import ExtractionError, ExtractionNotConfigured
